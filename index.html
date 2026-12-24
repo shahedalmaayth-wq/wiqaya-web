@@ -210,17 +210,15 @@
   <div class="container" id="loginGate">
     <div class="card login-card">
       <h2 style="margin-top:0;color:var(--primary);text-align:center;">دخول وقاية — WIQAYA</h2>
-      <p id="pinHelp" style="text-align:center;color:var(--muted);font-size:13px;">أدخلي رمز PIN المكوّن من 4 أرقام</p>
+      <p id="pinHelp" style="text-align:center;color:var(--muted);font-size:13px;">اختاري نوع الدخول للمتابعة — الوضع التجريبي بدون كلمات مرور</p>
       <form id="nurseLoginForm" onsubmit="loginNurse(event)">
         <div class="form-group" id="hospitalUsernameGroup" style="display:none;"><label for="hospitalLoginUsername">اسم مستخدم المستشفى</label><input id="hospitalLoginUsername" type="text" autocomplete="username" placeholder="hospital_001"></div>
-        <div class="form-group"><label for="loginPin">رمز الدخول (4 أرقام)</label><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required placeholder="••••"></div>
-        <div class="form-group" id="pinConfirmGroup" style="display:none;"><label for="loginPinConfirm">تأكيد رمز الدخول</label><input id="loginPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="أعيدي إدخال الرمز"></div>
-        <button class="btn btn-primary" id="loginBtn" type="submit" style="width:100%;padding:12px;font-size:15px;">دخول</button>
+        <button class="btn btn-primary" id="loginBtn" type="submit" style="width:100%;padding:12px;font-size:15px;">دخول لوحة الممرضة</button>
       </form>
       <div id="loginFeedback" role="status" style="margin-top:12px;text-align:center;font-size:13px;font-weight:bold;"></div>
       <button class="btn" id="hospitalModeBtn" type="button" style="width:100%;margin-top:8px;border:1px solid var(--border);background:#f8fafc;" onclick="toggleHospitalLogin()">دخول المستشفى</button>
       <button class="btn" id="adminModeBtn" type="button" style="width:100%;margin-top:10px;border:1px solid var(--border);background:#f8fafc;" onclick="toggleAdminLogin()">دخول إدارة WIQAYA</button>
-      <p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0;">وضع تجريبي للعرض — رمز الإدارة منفصل عن رمز الممرضة.</p>
+      <p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:0;">وضع تجريبي للعرض — الدخول متاح بدون كلمات مرور.</p>
     </div>
   </div>
 
@@ -528,8 +526,6 @@
       }
     }
 
-    const WIQAYA_PIN_KEY = "wiqaya_local_pin_v1";
-    const WIQAYA_ADMIN_PIN_KEY = "wiqaya_admin_demo_pin_v1";
     const WIQAYA_HOSPITALS_KEY = "wiqaya_demo_hospitals_v1";
     let adminLoginMode=false;
     let hospitalLoginMode=false;
@@ -542,52 +538,41 @@
       document.getElementById("hospitalModeBtn").textContent=hospitalLoginMode?"العودة إلى دخول الممرضة":"دخول المستشفى";
       document.getElementById("adminModeBtn").style.display=hospitalLoginMode?"none":"block";
       document.getElementById("hospitalUsernameGroup").style.display=hospitalLoginMode?"block":"none";
-      document.getElementById("pinConfirmGroup").style.display="none";
-      document.getElementById("pinHelp").textContent=hospitalLoginMode?"أدخلي اسم المستخدم والرمز اللذين زودتك بهما إدارة WIQAYA":"أدخلي رمز PIN المكوّن من 4 أرقام";
-      document.getElementById("loginBtn").textContent="دخول";
-      document.getElementById("loginPin").value="";document.getElementById("hospitalLoginUsername").value="";
+      document.getElementById("pinHelp").textContent=hospitalLoginMode?"أدخلي اسم مستخدم المستشفى فقط للمتابعة":"اختاري نوع الدخول للمتابعة";
+      document.getElementById("loginBtn").textContent=hospitalLoginMode?"دخول المستشفى":"دخول لوحة الممرضة";
+      document.getElementById("hospitalLoginUsername").value="";
       document.getElementById("loginFeedback").textContent="";
       document.querySelector("#loginGate h2").textContent=hospitalLoginMode?"دخول المستشفى":"دخول وقاية — WIQAYA";
     }
     function toggleAdminLogin(){
-      hospitalLoginMode=false;document.getElementById("hospitalUsernameGroup").style.display="none";
-      document.getElementById("hospitalModeBtn").textContent="دخول المستشفى";document.getElementById("adminModeBtn").style.display="block";
+      hospitalLoginMode=false;
+      document.getElementById("hospitalUsernameGroup").style.display="none";
+      document.getElementById("hospitalModeBtn").textContent="دخول المستشفى";
+      document.getElementById("adminModeBtn").style.display="block";
       adminLoginMode=!adminLoginMode;
       document.getElementById("adminModeBtn").textContent=adminLoginMode?"العودة إلى دخول الممرضة":"دخول إدارة WIQAYA";
-      const adminSetup=!localStorage.getItem(WIQAYA_ADMIN_PIN_KEY);
-      const nurseSetup=!localStorage.getItem(WIQAYA_PIN_KEY);
-      const isSetup=adminLoginMode?adminSetup:nurseSetup;
-      document.getElementById("pinConfirmGroup").style.display=isSetup?"block":"none";
-      document.getElementById("pinHelp").textContent=adminLoginMode
-        ?(adminSetup?"أنشئي رمز PIN خاصاً بإدارة WIQAYA من 4 أرقام":"أدخلي رمز PIN الخاص بإدارة WIQAYA")
-        :(nurseSetup?"أنشئي رمز PIN للممرضة من 4 أرقام":"أدخلي رمز PIN المكوّن من 4 أرقام");
-      document.getElementById("loginBtn").textContent=isSetup?"حفظ الرمز والدخول":"دخول";
-      document.getElementById("loginPin").value="";
-      document.getElementById("loginPinConfirm").value="";
+      document.getElementById("pinHelp").textContent=adminLoginMode?"إدارة المستشفيات — بدون كلمة مرور (وضع تجريبي)":"اختاري نوع الدخول للمتابعة";
+      document.getElementById("loginBtn").textContent=adminLoginMode?"فتح إدارة WIQAYA":"دخول لوحة الممرضة";
       document.getElementById("loginFeedback").textContent="";
       document.querySelector("#loginGate h2").textContent=adminLoginMode?"دخول إدارة WIQAYA":"دخول وقاية — WIQAYA";
     }
     function preparePinGate(){
-      adminLoginMode=false;
+      adminLoginMode=false;hospitalLoginMode=false;
+      document.getElementById("hospitalUsernameGroup").style.display="none";
+      document.getElementById("hospitalModeBtn").textContent="دخول المستشفى";
       document.getElementById("adminModeBtn").textContent="دخول إدارة WIQAYA";
+      document.getElementById("pinHelp").textContent="اختاري نوع الدخول للمتابعة — الوضع التجريبي بدون كلمات مرور";
+      document.getElementById("loginBtn").textContent="دخول لوحة الممرضة";
       document.querySelector("#loginGate h2").textContent="دخول وقاية — WIQAYA";
-      const isSetup=!localStorage.getItem(WIQAYA_PIN_KEY);
-      document.getElementById("pinConfirmGroup").style.display=isSetup?"block":"none";
-      document.getElementById("pinHelp").textContent=isSetup?"أنشئي رمز PIN جديداً من 4 أرقام للدخول إلى وقاية":"أدخلي رمز PIN المكوّن من 4 أرقام";
-      document.getElementById("loginBtn").textContent=isSetup?"حفظ الرمز والدخول":"دخول";
-      document.getElementById("loginPin").value="";
-      document.getElementById("loginPinConfirm").value="";
     }
     async function loginNurse(e) {
       e.preventDefault();
-      const feedback=document.getElementById("loginFeedback"),btn=document.getElementById("loginBtn");
-      const pin=document.getElementById("loginPin").value;
-      const confirmPin=document.getElementById("loginPinConfirm").value;
+      const feedback=document.getElementById("loginFeedback");
       feedback.textContent="";
       if(hospitalLoginMode){
         const username=document.getElementById("hospitalLoginUsername").value.trim();
-        const hospital=getDemoHospitals().find(h=>h.username===username&&h.pin===pin);
-        if(!hospital){feedback.style.color="var(--danger)";feedback.textContent="اسم المستخدم أو رمز الدخول غير صحيح.";return;}
+        const hospital=getDemoHospitals().find(h=>h.username===username);
+        if(!hospital){feedback.style.color="var(--danger)";feedback.textContent="اسم مستخدم المستشفى غير موجود. تحققي من الاسم أو أضيفي المستشفى من الإدارة.";return;}
         currentUser={hospitalId:hospital.id,hospitalName:hospital.name,role:"hospital"};
         patientHospitalId=hospital.id;
         bindPatientListener();
@@ -598,12 +583,6 @@
         switchTab("nurse");return;
       }
       if(adminLoginMode){
-        if(!/^[0-9]{4}$/.test(pin)){feedback.style.color="var(--danger)";feedback.textContent="الرمز يجب أن يتكوّن من 4 أرقام.";return;}
-        const savedAdmin=localStorage.getItem(WIQAYA_ADMIN_PIN_KEY);
-        if(!savedAdmin){
-          if(pin!==confirmPin){feedback.style.color="var(--danger)";feedback.textContent="الرمزان غير متطابقين.";return;}
-          localStorage.setItem(WIQAYA_ADMIN_PIN_KEY,pin);
-        }else if(pin!==savedAdmin){feedback.style.color="var(--danger)";feedback.textContent="رمز إدارة WIQAYA غير صحيح.";return;}
         document.getElementById("loginGate").style.display="none";
         document.getElementById("appContent").style.display="none";
         document.getElementById("appNav").style.display="none";
@@ -611,23 +590,13 @@
         renderHospitals();
         return;
       }
-      if(!/^[0-9]{4}$/.test(pin)){feedback.style.color="var(--danger)";feedback.textContent="الرمز يجب أن يتكوّن من 4 أرقام.";return;}
-      const saved=localStorage.getItem(WIQAYA_PIN_KEY);
-      if(!saved){
-        if(pin!==confirmPin){feedback.style.color="var(--danger)";feedback.textContent="الرمزان غير متطابقين.";return;}
-        localStorage.setItem(WIQAYA_PIN_KEY,pin);
-      }else if(pin!==saved){
-        feedback.style.color="var(--danger)";feedback.textContent="رمز الدخول غير صحيح.";return;
-      }
-      btn.disabled=true;btn.textContent="جاري الفتح...";
-      currentUser={localPinAccess:true};
+      currentUser={localDemoAccess:true};
       bindPatientListener();
       document.getElementById("loginGate").style.display="none";
       document.getElementById("appContent").style.display="block";
       document.getElementById("appNav").style.display="flex";
       document.getElementById("logoutBtn").style.display="none";
       switchTab("nurse");
-      btn.disabled=false;
     }
     function logoutAdmin(){
       document.getElementById("adminPanel").style.display="none";
@@ -650,8 +619,7 @@
         const info=document.createElement("div");info.style.cssText="display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px";
         const name=document.createElement("strong");name.textContent=h.name;
         const user=document.createElement("span");user.textContent="اسم المستخدم التجريبي: "+h.username;
-        const pin=document.createElement("span");pin.textContent="رمز الدخول التجريبي: "+h.pin;
-        info.append(name,user,pin);row.appendChild(info);list.appendChild(row);
+        info.append(name,user);row.appendChild(info);list.appendChild(row);
       });
     }
     function createHospital(e){
@@ -661,11 +629,10 @@
       if(!name)return;
       const hospitals=getDemoHospitals();
       const username="hospital_"+String(hospitals.length+1).padStart(3,"0");
-      const pin=String(Math.floor(1000+Math.random()*9000));
-      hospitals.push({id:"hospital_"+Date.now(),name,username,pin});
+      hospitals.push({id:"hospital_"+Date.now(),name,username});
       localStorage.setItem(WIQAYA_HOSPITALS_KEY,JSON.stringify(hospitals));
       document.getElementById("hospitalName").value="";
-      feedback.textContent="تم إنشاء حساب تجريبي للمستشفى. احتفظي ببيانات الدخول الظاهرة أدناه.";
+      feedback.textContent="تم إنشاء حساب المستشفى التجريبي. استخدمي اسم المستخدم للدخول بدون كلمة مرور.";
       renderHospitals();
     }
     async function logoutNurse(){
