@@ -115,11 +115,11 @@
     }
     @media (max-width: 950px) { .main-grid { grid-template-columns: 1fr; } }
 
-    /* مصفوفة الحساسات 16 قناة */
+    /* عرض حساسي ضغط داخل السرير */
     .sensors-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 16px;
     }
-    @media (max-width: 600px) { .sensors-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .sensors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
     .sensor-box {
       border: 1px solid var(--border); border-radius: 10px; padding: 10px;
       text-align: center; background: #f8fafc; transition: 0.2s;
@@ -294,7 +294,7 @@
         <div class="card">
           <div class="card-title">مؤشر الضغط التجريبي</div>
           <div class="card-main" id="kpiRisk" style="color:var(--muted);">غير متاح</div>
-          <div class="card-sub" id="kpiOverCount">حساسات متجاوزة للعتبة: -- / 16</div>
+          <div class="card-sub" id="kpiOverCount">حساسات متجاوزة للعتبة: -- / 2</div>
         </div>
 
         <div class="card">
@@ -306,18 +306,18 @@
         <div class="card">
           <div class="card-title">حالة العتاد والاتصال</div>
           <div class="card-main" id="kpiHw">متصل ومزامن</div>
-          <div class="card-sub">ESP32-S3 | MUX 74HC4067</div>
+          <div class="card-sub">ESP32-S3 | حسّاسا ضغط</div>
         </div>
       </div>
 
-      <!-- الشبكة الرئيسية: مصفوفة الحساسات + التحكم والسجل -->
+      <!-- الشبكة الرئيسية: حسّاسا الضغط + التحكم والسجل -->
       <div class="main-grid">
-        <!-- خريطة حساسات الضغط 16 قناة -->
+        <!-- عرض حساسي الضغط داخل السرير -->
         <div class="card" id="pressureMapCard">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <strong id="sensorMapTitle">خريطة حساسات الضغط (16 قناة MUX)</strong>
-              <div class="card-sub">النسبة المئوية محسوبة من قراءة 12-بت (0–4095)</div>
+              <strong id="sensorMapTitle">حساسا الضغط داخل السرير</strong>
+              <div class="card-sub">قراءة كل حساس من 0 إلى 4095 مع مؤشر نسبة الضغط</div>
             </div>
             <span class="badge" id="thresholdBadge">العتبة: 3255</span>
           </div>
@@ -455,13 +455,8 @@
       setConnectionStatus(false, "تعذّرت تهيئة الاتصال بقاعدة البيانات");
     }
 
-    // أسماء الـ 16 حساس حسب توزيع السرير
-    const sensorNames = [
-      "Head/Neck L", "Head/Neck R", "Shoulder L", "Shoulder R",
-      "Upper Back L", "Upper Back R", "Mid Back L", "Mid Back R",
-      "Sacral/Lower Back L", "Sacral/Lower Back R", "Hip L", "Hip R",
-      "Thigh L", "Thigh R", "Heel L", "Heel R"
-    ];
+    // أسماء حساسي الضغط الموجودين داخل السرير
+    const sensorNames = ["حساس الضغط الأول", "حساس الضغط الثاني"];
 
     let currentThreshold = 3255;
     let isMuted = false;
@@ -474,10 +469,10 @@
     }
 
     function renderSensors(values = null) {
-      const valid = Array.isArray(values) && values.length === 16 && values.every(v => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 4095);
+      const valid = Array.isArray(values) && values.length >= 2 && values.slice(0, 2).every(v => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 4095);
       const grid = document.getElementById("sensorsGrid"); grid.innerHTML = "";
       let count = 0, max = -1, zone = "--";
-      for (let i=0;i<16;i++) {
+      for (let i=0;i<2;i++) {
         const raw = valid ? values[i] : null, high = valid && raw >= currentThreshold;
         if(high)count++;
         if(valid && raw>max){max=raw;zone=sensorNames[i];}
@@ -490,8 +485,8 @@
       }
       const bar=document.getElementById("clinicalAlertBar"), risk=document.getElementById("kpiRisk");
       bar.classList.toggle("unknown",!valid);
-      if(!valid){bar.classList.remove("safe");document.getElementById("kpiOverCount").textContent="حساسات متجاوزة للعتبة: -- / 16";document.getElementById("kpiMaxZone").textContent="المنطقة الأعلى ضغطاً: --";document.getElementById("clinicalAlertText").textContent="لا توجد قراءات مؤكدة لتقييم الضغط";risk.textContent="غير متاح";risk.style.color="var(--muted)";return;}
-      document.getElementById("kpiOverCount").textContent="حساسات متجاوزة للعتبة: "+count+" / 16";
+      if(!valid){bar.classList.remove("safe");document.getElementById("kpiOverCount").textContent="حساسات متجاوزة للعتبة: -- / 2";document.getElementById("kpiMaxZone").textContent="المنطقة الأعلى ضغطاً: --";document.getElementById("clinicalAlertText").textContent="لا توجد قراءات مؤكدة لتقييم الضغط";risk.textContent="غير متاح";risk.style.color="var(--muted)";return;}
+      document.getElementById("kpiOverCount").textContent="حساسات متجاوزة للعتبة: "+count+" / 2";
       document.getElementById("kpiMaxZone").textContent="المنطقة الأعلى ضغطاً: "+zone;
       if(count){bar.classList.remove("safe");document.getElementById("clinicalAlertText").textContent="تنبيه تجريبي: "+count+" حساساً تجاوز العتبة — يلزم التحقق المباشر";risk.textContent="قراءات أعلى من العتبة";risk.style.color="var(--danger)";}
       else{bar.classList.add("safe");document.getElementById("clinicalAlertText").textContent="لا توجد حساسات تتجاوز العتبة التجريبية حالياً — هذا ليس تقييماً طبياً";risk.textContent="ضمن العتبة التجريبية";risk.style.color="var(--success)";}
@@ -511,7 +506,7 @@
           ? [selectedPatientId,patients[selectedPatientId]]
           : entries.sort((a,b)=>Number((b[1]&&b[1].createdAt)||0)-Number((a[1]&&a[1].createdAt)||0))[0];
         if(selected)selectPatient(selected[0],selected[1],false);
-        else{selectedPatientId=null;updatePatientUI(null);document.getElementById("sensorMapTitle").textContent="خريطة حساسات الضغط (16 قناة MUX)";}
+        else{selectedPatientId=null;updatePatientUI(null);document.getElementById("sensorMapTitle").textContent="حساسا الضغط داخل السرير";}
       },err=>{console.error(err);addLog("تعذّرت قراءة سجلات المرضى — تحققي من الصلاحيات.");});
     }
 
@@ -799,7 +794,7 @@
       const btn=document.getElementById("simBtn"),notice=document.getElementById("simulationNotice");
       if(simInterval){clearInterval(simInterval);simInterval=null;window.lastSimulatedSensors=null;btn.textContent="وضع المحاكاة: متوقف";notice.style.display="none";applySensorPacket(firebaseConnected?lastSensorPacket:null);}
       else{btn.textContent="وضع المحاكاة: يعمل";notice.style.display="block";applySensorPacket(null);document.getElementById("kpiHw").textContent="محاكاة تدريبية — ليست قياسات جهاز";
-        simInterval=setInterval(()=>{const fake=Array.from({length:16},()=>Math.random()>0.8?4095:Math.floor(Math.random()*1200));window.lastSimulatedSensors=fake;renderSensors(fake);document.getElementById("kpiPose").textContent="وضعية افتراضية";document.getElementById("kpiTemp").textContent="24.0°C";},2000);}
+        simInterval=setInterval(()=>{const fake=Array.from({length:2},()=>Math.random()>0.8?4095:Math.floor(Math.random()*1200));window.lastSimulatedSensors=fake;renderSensors(fake);document.getElementById("kpiPose").textContent="وضعية افتراضية";document.getElementById("kpiTemp").textContent="24.0°C";},2000);}
     }
 
     if(firebaseReady){
